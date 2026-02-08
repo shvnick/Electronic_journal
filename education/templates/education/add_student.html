@@ -1,0 +1,43 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Добавить ученика в группу</h2>
+        <p class="text-muted mb-0">{{ study_group.name }}</p>
+    </div>
+    <a href="{% url 'education:study_group_detail' study_group.id %}" class="btn btn-outline-secondary">
+        ← Назад к группе
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.student.label }} *</label>
+                        {{ form.student }}
+                        {% if form.student.errors %}
+                        <div class="text-danger small">{{ form.student.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.join_date.label }} *</label>
+                        {{ form.join_date }}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Добавить ученика</button>
+                        <a href="{% url 'education:study_group_detail' study_group.id %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Пользователи - Электронный журнал{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Пользователи</h2>
+        {% if user.role == 'admin' %}
+        <a href="{% url 'users:add_user' %}" class="btn btn-primary">
+            + Добавить пользователя
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Ученики ({{ students|length }})</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if students %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ФИО</th>
+                            <th>Класс</th>
+                            <th>Телефон</th>
+                            <th>Email</th>
+                            <th>Родитель</th>
+                            {% if user.role == 'admin' %}<th>Действия</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in students %}
+                        <tr>
+                            <td>
+                                {% if student.last_name or student.first_name or student.patronym %}
+                                    {{ student.last_name }} {{ student.first_name }} {{ student.patronym }}
+                                {% else %}
+                                    {{ student.username }}
+                                {% endif %}
+                            </td>
+                            <td>{{ student.grade.name|default:"—" }}</td>
+                            <td>{{ student.phone|default:"—" }}</td>
+                            <td>{{ student.email|default:"—" }}</td>
+                            <td>
+                                {% if student.parent_name %}
+                                    {{ student.parent_name }}<br>
+                                    <small class="text-muted">{{ student.parent_phone|default:"" }}</small>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            
+                            {% if user.role == 'admin' %}
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'users:edit_user' student.id %}" 
+                                       class="btn btn-outline-primary">
+                                        Изменить
+                                    </a>
+                                    <a href="{% url 'users:delete_user' student.id %}" 
+                                       class="btn btn-outline-danger"
+                                       onclick="return confirm('Удалить этого ученика?')">
+                                        Удалить
+                                    </a>
+                                </div>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+                Нет учеников
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Преподаватели ({{ teachers|length }})</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if teachers %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>ФИО</th>
+                            <th>Телефон</th>
+                            <th>Email</th>
+                            <th>Специализация</th>
+                            {% if user.role == 'admin' %}<th>Действия</th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for teacher in teachers %}
+                        <tr>
+                            <td>
+                                {% if teacher.last_name or teacher.first_name or teacher.patronym %}
+                                    {{ teacher.last_name }} {{ teacher.first_name }} {{ teacher.patronym }}
+                                {% else %}
+                                    {{ teacher.username }}
+                                {% endif %}
+                            </td>
+                            <td>{{ teacher.phone|default:"—" }}</td>
+                            <td>{{ teacher.email|default:"—" }}</td>
+                            <td>{{ teacher.specialization|default:"—" }}</td>
+                            {% if user.role == 'admin' %}
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'users:edit_user' teacher.id %}" 
+                                       class="btn btn-outline-primary">
+                                        Изменить
+                                    </a>
+                                    <a href="{% url 'users:delete_user' teacher.id %}" 
+                                       class="btn btn-outline-danger"
+                                       onclick="return confirm('Удалить этого преподавателя?')">
+                                        Удалить
+                                    </a>
+                                </div>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center text-muted py-4">
+                Нет преподавателей
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

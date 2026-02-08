@@ -1,0 +1,142 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Редактировать пользователя - Электронный журнал{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Редактировать пользователя</h2>
+        <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary">
+            ← Назад к списку
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Логин</label>
+                            <input type="text" class="form-control" value="{{ edit_user.username }}" disabled>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Фамилия</label>
+                                <input type="text" name="last_name" class="form-control" 
+                                       value="{{ edit_user.last_name|default:'' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Имя</label>
+                                <input type="text" name="first_name" class="form-control" 
+                                       value="{{ edit_user.first_name|default:'' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Отчество</label>
+                                <input type="text" name="patronym" class="form-control" 
+                                       value="{{ edit_user.patronym|default:'' }}">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control" 
+                                       value="{{ edit_user.email|default:'' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Телефон</label>
+                                <input type="text" name="phone" class="form-control" 
+                                       value="{{ edit_user.phone|default:'' }}">
+                            </div>
+                        </div>
+                        
+                        {% if edit_user.role == 'student' %}
+                        <hr>
+                        <h5>Данные ученика</h5>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Класс</label>
+                                <select name="grade" class="form-select">
+                                    <option value="">Не указан</option>
+                                    {% for grade in grades %}
+                                    <option value="{{ grade.id }}" 
+                                            {% if edit_user.grade_id == grade.id %}selected{% endif %}>
+                                        {{ grade.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">ФИО родителя</label>
+                                <input type="text" name="parent_name" class="form-control" 
+                                       value="{{ edit_user.parent_name|default:'' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Телефон родителя</label>
+                                <input type="text" name="parent_phone" class="form-control" 
+                                       value="{{ edit_user.parent_phone|default:'' }}">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Дата рождения</label>
+                                <input type="date" name="birth_date" class="form-control" 
+                                       value="{{ edit_user.birth_date|date:'Y-m-d'|default:'' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Адрес</label>
+                                <textarea name="address" class="form-control" rows="2">{{ edit_user.address|default:'' }}</textarea>
+                            </div>
+                        </div>
+                        
+                        {% elif edit_user.role == 'teacher' %}
+                        <hr>
+                        <h5>Данные преподавателя</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Специализация</label>
+                            <input type="text" name="specialization" class="form-control" 
+                                   value="{{ edit_user.specialization|default:'' }}">
+                        </div>
+                        {% endif %}
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                            <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary">Отмена</a>
+                            <button type="button" class="btn btn-outline-secondary" onclick="resetPassword()">
+                                Сбросить пароль
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function resetPassword() {
+    if (confirm('Сбросить пароль на "password123"?')) {
+        fetch('{% url "users:reset_password" edit_user.id %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert('Пароль сброшен на "password123"');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

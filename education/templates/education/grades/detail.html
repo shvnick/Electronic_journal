@@ -1,0 +1,66 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{{ title }} - Электронный журнал{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Класс: {{ grade.name }}</h2>
+        <a href="{% url 'education:grades_list' %}" class="btn btn-outline-secondary">
+            ← Назад к списку
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Ученики класса</h5>
+                    <span class="badge bg-primary">{{ students|length }}</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if students %}
+                    <div class="list-group list-group-flush">
+                        {% for student in students %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">
+                                    {% if student.get_full_name %}
+                                        {{ student.get_full_name }}
+                                    {% else %}
+                                        {{ student.username }}
+                                    {% endif %}
+                                </h6>
+                                <small class="text-muted">@{{ student.username }}</small>
+                            </div>
+
+                            {% if user.role == 'admin' %}
+                            <div>
+                                <a href="{% url 'education:remove_student_from_grade' grade.id student.id %}" 
+                                   class="btn btn-outline-danger btn-sm">
+                                    Удалить из класса
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center p-4">
+                        <p class="text-muted mb-2">В классе нет учеников</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if user.role == 'admin' %}
+                <div class="card-footer">
+                    <a href="{% url 'education:add_student_to_grade' grade.id %}" class="btn btn-success">
+                        + Добавить ученика
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

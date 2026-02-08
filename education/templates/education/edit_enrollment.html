@@ -1,0 +1,60 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Редактирование участника</h2>
+        <p class="text-muted mb-0">
+            Группа: {{ study_group.name }} / 
+            Участник: 
+            {% if enrollment.student.get_full_name %}
+                {{ enrollment.student.get_full_name }}
+            {% else %}
+                {{ enrollment.student.username }}
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'education:study_group_detail' study_group.id %}" class="btn btn-outline-secondary">
+        ← Назад к группе
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Ученик</label>
+                        <input type="text" class="form-control" value="
+                            {% if enrollment.student.get_full_name %}
+                                {{ enrollment.student.get_full_name }}
+                            {% else %}
+                                {{ enrollment.student.username }}
+                            {% endif %}
+                        " disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.join_date.label }} *</label>
+                        {{ form.join_date }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.leave_date.label }}</label>
+                        {{ form.leave_date }}
+                        <div class="form-text">Оставьте пустым, если участник активен</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        <a href="{% url 'education:study_group_detail' study_group.id %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

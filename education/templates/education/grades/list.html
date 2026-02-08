@@ -1,0 +1,57 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Классы - Электронный журнал{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Классы</h2>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 60px;">№</th>
+                            <th>Название класса</th>
+                            <th style="width: 120px;">Кол-во учеников</th>
+                            <th style="width: 100px;">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for data in grades_with_data %}
+                        <tr>
+                            <td class="text-muted">{{ forloop.counter }}</td>
+                            <td>
+                                <a href="{% url 'education:grade_detail' data.grade.id %}" class="text-decoration-none">
+                                    <strong>{{ data.grade.name }}</strong>
+                                </a>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary">{{ data.student_count }}</span>
+                            </td>
+                            <td>
+                                <a href="{% url 'education:grade_detail' data.grade.id %}" class="btn btn-sm btn-outline-primary">
+                                    Открыть
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4">
+                                <p class="text-muted mb-0">Классы не созданы</p>
+                                <a href="{% url 'education:management_dashboard' %}" class="btn btn-sm btn-success mt-2">
+                                    + Создать класс
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Учебные группы</h2>
+    <div>
+        {% if user.role != 'student' %}
+        <a href="{% url 'education:create_study_group' %}" class="btn btn-primary">
+            + Добавить учебную группу
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if user.role != 'student' %}
+<div class="mb-4">
+    <form method="get" id="filterForm" class="row g-2">
+        <div class="col-auto">
+            <select name="branch" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">Все филиалы</option>
+                {% for branch in branches %}
+                <option value="{{ branch.id }}" {% if selected_branch == branch.id|stringformat:"i" %}selected{% endif %}>
+                    {{ branch.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <select name="subject" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">Все предметы</option>
+                {% for subject in subjects %}
+                <option value="{{ subject.id }}" {% if selected_subject == subject.id|stringformat:"i" %}selected{% endif %}>
+                    {{ subject.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <select name="grade" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">Все классы</option>
+                {% for grade in grades %}
+                <option value="{{ grade.id }}" {% if selected_grade == grade.id|stringformat:"i" %}selected{% endif %}>
+                    {{ grade.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto">
+            <select name="period" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">Все периоды</option>
+                {% for period in periods %}
+                <option value="{{ period.id }}" {% if selected_period == period.id|stringformat:"i" %}selected{% endif %}>
+                    {{ period.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<div class="row">
+    {% for group in groups %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <a href="{% url 'education:study_group_detail' group.id %}" class="text-decoration-none">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-start">
+                        <div class="me-3">
+                            <div class="color-square" style="background-color: {{ group.color }};"></div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="card-title mb-2 text-dark">{{ group.name }}</h5>
+                            <p class="card-text mb-1 text-dark">
+                                <strong>Учитель:</strong> 
+                                {% if group.teacher.last_name or group.teacher.first_name or group.teacher.patronym %}
+                                    {{ group.teacher.last_name }} {{ group.teacher.first_name }} {{ group.teacher.patronym }}
+                                {% else %}
+                                    {{ group.teacher.username }}
+                                {% endif %}
+                            </p>
+                            {% if group.branch %}
+                            <p class="card-text mb-1 text-dark">
+                                <strong>Филиал:</strong> {{ group.branch }}
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            {% if selected_branch or selected_subject or selected_grade or selected_period %}
+                Учебные группы по выбранным фильтрам не найдены
+            {% else %}
+                Учебные группы не найдены
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.color-square {
+    width: 100px;
+    height: 100px;
+    border-radius: 12px;
+}
+</style>
+{% endblock %}

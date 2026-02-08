@@ -1,0 +1,416 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Панель управления - Электронный журнал{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Панель управления</h2>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Филиалы</h5>
+        </div>
+        <div class="card-body">
+            <form class="row g-2 mb-3" id="addBranchForm">
+                {% csrf_token %}
+                <div class="col-auto">
+                    <input type="text" name="name" class="form-control form-control-sm" placeholder="Название филиала" required>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-success btn-sm">Добавить</button>
+                </div>
+            </form>
+            
+            <div class="list-group">
+                {% for branch in branches %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <span id="branch-name-{{ branch.id }}">{{ branch.name }}</span>
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm edit-btn" 
+                                data-id="{{ branch.id }}" 
+                                data-name="{{ branch.name }}"
+                                data-type="branch">
+                            Изменить
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm delete-btn" 
+                                data-id="{{ branch.id }}"
+                                data-type="branch"
+                                data-name="{{ branch.name }}">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted">Филиалы не добавлены</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Предметы</h5>
+        </div>
+        <div class="card-body">
+            <form class="row g-2 mb-3" id="addSubjectForm">
+                {% csrf_token %}
+                <div class="col-auto">
+                    <input type="text" name="name" class="form-control form-control-sm" placeholder="Название предмета" required>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-success btn-sm">Добавить</button>
+                </div>
+            </form>
+            
+            <div class="list-group">
+                {% for subject in subjects %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <span id="subject-name-{{ subject.id }}">{{ subject.name }}</span>
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm edit-btn" 
+                                data-id="{{ subject.id }}" 
+                                data-name="{{ subject.name }}"
+                                data-type="subject">
+                            Изменить
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm delete-btn" 
+                                data-id="{{ subject.id }}"
+                                data-type="subject"
+                                data-name="{{ subject.name }}">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted">Предметы не добавлены</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Формы работ</h5>
+        </div>
+        <div class="card-body">
+            <form class="row g-2 mb-3" id="addWorkFormForm">
+                {% csrf_token %}
+                <div class="col-auto">
+                    <input type="text" name="name" class="form-control form-control-sm" placeholder="Название" required>
+                </div>
+                <div class="col-auto">
+                    <input type="text" name="short_name" class="form-control form-control-sm" placeholder="Краткое название">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-success btn-sm">Добавить</button>
+                </div>
+            </form>
+            
+            <div class="list-group">
+                {% for workform in workforms %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <div id="workform-name-{{ workform.id }}">{{ workform.name }}</div>
+                        {% if workform.short_name %}
+                        <small class="text-muted" id="workform-short-{{ workform.id }}">{{ workform.short_name }}</small>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm edit-btn" 
+                                data-id="{{ workform.id }}" 
+                                data-name="{{ workform.name }}"
+                                data-short-name="{{ workform.short_name }}"
+                                data-type="workform">
+                            Изменить
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm delete-btn" 
+                                data-id="{{ workform.id }}"
+                                data-type="workform"
+                                data-name="{{ workform.name }}">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted">Формы работ не добавлены</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Классы</h5>
+        </div>
+        <div class="card-body">
+            <form class="row g-2 mb-3" id="addGradeForm">
+                {% csrf_token %}
+                <div class="col-auto">
+                    <input type="text" name="name" class="form-control form-control-sm" placeholder="Название класса" required>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-success btn-sm">Добавить</button>
+                </div>
+            </form>
+            
+            <div class="list-group">
+                {% for grade in grades %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <span id="grade-name-{{ grade.id }}">{{ grade.name }}</span>
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm edit-btn" 
+                                data-id="{{ grade.id }}" 
+                                data-name="{{ grade.name }}"
+                                data-type="grade">
+                            Изменить
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm delete-btn" 
+                                data-id="{{ grade.id }}"
+                                data-type="grade"
+                                data-name="{{ grade.name }}">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted">Классы не добавлены</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Параметры учебного года</h5>
+        </div>
+        <div class="card-body">
+            <form class="row g-2 mb-3" id="addAcademicPeriodForm">
+                {% csrf_token %}
+                <div class="col-auto">
+                    <input type="text" name="name" class="form-control form-control-sm" placeholder="Название периода" required>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-success btn-sm">Добавить</button>
+                </div>
+            </form>
+            
+            <div class="list-group">
+                {% for period in academic_periods %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                    <span id="academic-period-name-{{ period.id }}">{{ period.name }}</span>
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm edit-btn" 
+                                data-id="{{ period.id }}" 
+                                data-name="{{ period.name }}"
+                                data-type="academic_period">
+                            Изменить
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm delete-btn" 
+                                data-id="{{ period.id }}"
+                                data-type="academic_period"
+                                data-name="{{ period.name }}">
+                            Удалить
+                        </button>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted">Периоды не добавлены</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Редактирование</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="editItemId">
+                    <input type="hidden" id="editItemType">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" id="editName" class="form-control" required>
+                    </div>
+                    
+                    <div class="mb-3" id="shortNameField" style="display: none;">
+                        <label class="form-label">Краткое название</label>
+                        <input type="text" id="editShortName" class="form-control">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="saveEditBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.id;
+            const type = this.dataset.type;
+            const name = this.dataset.name;
+            const shortName = this.dataset.shortName || '';
+            
+            document.getElementById('editItemId').value = id;
+            document.getElementById('editItemType').value = type;
+            document.getElementById('editName').value = name;
+            document.getElementById('editShortName').value = shortName;
+            
+            document.getElementById('shortNameField').style.display = 
+                type === 'workform' ? 'block' : 'none';
+            
+            editModal.show();
+        });
+    });
+    
+    document.getElementById('saveEditBtn').addEventListener('click', function() {
+        const itemId = document.getElementById('editItemId').value;
+        const itemType = document.getElementById('editItemType').value;
+        const name = document.getElementById('editName').value.trim();
+        const shortName = document.getElementById('editShortName').value.trim();
+        
+        if (!name) {
+            alert('Введите название');
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('name', name);
+        
+        let url = '';
+        switch(itemType) {
+            case 'branch': url = `/education/management/branches/${itemId}/edit/`; break;
+            case 'subject': url = `/education/management/subjects/${itemId}/edit/`; break;
+            case 'workform': url = `/education/management/workforms/${itemId}/edit/`; break;
+            case 'grade': url = `/education/management/grades/${itemId}/edit/`; break;
+            case 'academic_period': url = `/education/management/academic-periods/${itemId}/edit/`; break;
+        }
+        
+        if (itemType === 'workform') {
+            formData.append('short_name', shortName);
+        }
+        
+        fetch(url, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const nameElement = document.getElementById(`${itemType}-name-${itemId}`);
+                if (nameElement) {
+                    nameElement.textContent = name;
+                }
+                
+                if (itemType === 'workform') {
+                    const shortElement = document.getElementById(`workform-short-${itemId}`);
+                    if (shortName) {
+                        if (shortElement) {
+                            shortElement.textContent = shortName;
+                        } else {
+                            const nameEl = document.getElementById(`workform-name-${itemId}`);
+                            const newShort = document.createElement('small');
+                            newShort.className = 'text-muted';
+                            newShort.id = `workform-short-${itemId}`;
+                            newShort.textContent = shortName;
+                            nameEl.parentNode.appendChild(newShort);
+                        }
+                    } else if (shortElement) {
+                        shortElement.remove();
+                    }
+                }
+                
+                editModal.hide();
+            } else {
+                alert(data.message || 'Ошибка при сохранении');
+            }
+        })
+        .catch(error => {
+            alert('Ошибка сети: ' + error.message);
+        });
+    });
+    
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.id;
+            const type = this.dataset.type;
+            const name = this.dataset.name;
+            
+            if (!confirm(`Удалить "${name}"?`)) {
+                return;
+            }
+            
+            let url = '';
+            switch(type) {
+                case 'branch': url = `/education/management/branches/${id}/delete/`; break;
+                case 'subject': url = `/education/management/subjects/${id}/delete/`; break;
+                case 'workform': url = `/education/management/workforms/${id}/delete/`; break;
+                case 'grade': url = `/education/management/grades/${id}/delete/`; break;
+                case 'academic_period': url = `/education/management/academic-periods/${id}/delete/`; break;
+            }
+            
+            fetch(url, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload();
+                } else {
+                    alert('Ошибка при удалении');
+                }
+            });
+        });
+    });
+    
+    const forms = {
+        'addBranchForm': '{% url "education:add_branch" %}',
+        'addSubjectForm': '{% url "education:add_subject" %}',
+        'addWorkFormForm': '{% url "education:add_workform" %}',
+        'addGradeForm': '{% url "education:add_grade" %}',
+        'addAcademicPeriodForm': '{% url "education:add_academic_period" %}'
+    };
+    
+    Object.keys(forms).forEach(formId => {
+        const form = document.getElementById(formId);
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                
+                fetch(forms[formId], {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrfToken },
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        location.reload();
+                    } else {
+                        alert('Ошибка при добавлении');
+                    }
+                });
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

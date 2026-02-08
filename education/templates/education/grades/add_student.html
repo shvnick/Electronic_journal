@@ -1,0 +1,51 @@
+{% extends 'main/base.html' %}
+
+{% block title %}{{ title }} - Электронный журнал{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Добавить ученика в класс</h2>
+        <a href="{% url 'education:grade_detail' grade.id %}" class="btn btn-outline-secondary">
+            ← Назад к классу
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Выберите ученика</label>
+                            <select name="student_id" class="form-select" required>
+                                <option value="">-- Выберите ученика --</option>
+                                {% for student in students_without_grade %}
+                                <option value="{{ student.id }}">
+                                    {% if student.get_full_name %}
+                                        {{ student.get_full_name }}
+                                    {% else %}
+                                        {{ student.username }}
+                                    {% endif %}
+                                    (@{{ student.username }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">
+                                Будут показаны только ученики без класса
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Добавить в класс</button>
+                            <a href="{% url 'education:grade_detail' grade.id %}" class="btn btn-outline-secondary">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Создание учебной группы</h2>
+    <a href="{% url 'education:education_home' %}" class="btn btn-outline-secondary">
+        ← Назад к группам
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">{{ form.name.label }} *</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger small">{{ form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">{{ form.color.label }} *</label>
+                            {{ form.color }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        {% if user.role == 'teacher' %}
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Учитель</label>
+                            <input type="text" class="form-control" 
+                                   value="{% if user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}" 
+                                   disabled>
+                            <input type="hidden" name="teacher" value="{{ user.id }}">
+                        </div>
+                        {% else %}
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.teacher.label }} *</label>
+                            {{ form.teacher }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.subject.label }}</label>
+                            {{ form.subject }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.branch.label }}</label>
+                            {{ form.branch }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.grade.label }}</label>
+                            {{ form.grade }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ form.academic_period.label }}</label>
+                            {{ form.academic_period }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.description.label }}</label>
+                        {{ form.description }}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Создать группу</button>
+                        <a href="{% url 'education:education_home' %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

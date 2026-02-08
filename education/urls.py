@@ -1,0 +1,42 @@
+from django.urls import path
+from . import views
+
+app_name = 'education'
+
+urlpatterns = [
+    path('', views.education_home, name='education_home'),
+    path('create/', views.create_study_group, name='create_study_group'),
+    path('groups/<int:group_id>/', views.study_group_detail, name='study_group_detail'),
+    path('groups/<int:group_id>/lessons/', views.group_lessons, name='group_lessons'),
+    path('groups/<int:group_id>/lessons/create/', views.create_lesson, name='create_lesson'),
+    path('groups/<int:group_id>/lessons/<int:lesson_id>/delete/', views.delete_lesson, name='delete_lesson'),
+    path('groups/<int:group_id>/settings/', views.study_group_settings, name='study_group_settings'),
+    path('groups/<int:group_id>/enrollments/<int:enrollment_id>/edit/', views.edit_enrollment, name='edit_enrollment'),
+    path('groups/<int:group_id>/lessons/<int:lesson_id>/edit/', views.edit_lesson, name='edit_lesson'),
+    path('groups/<int:group_id>/journal/', views.grade_journal, name='grade_journal'),
+    path('groups/<int:group_id>/add-student/', views.add_student_to_group, name='add_student'),
+    path('groups/<int:group_id>/delete-student/<int:enrollment_id>/', views.delete_student_from_group, name='delete_student_from_group'),
+    path('groups/<int:group_id>/delete/', views.delete_study_group, name='delete_study_group'),
+    path('groups/<int:group_id>/copy/', views.copy_study_group, name='copy_study_group'),
+    path('save-grade/', views.save_grade, name='save_grade'),
+    path('management/', views.management_dashboard, name='management_dashboard'),
+    path('management/branches/add/', views.add_branch, name='add_branch'),
+    path('management/branches/<int:branch_id>/delete/', views.delete_branch, name='delete_branch'),
+    path('management/subjects/add/', views.add_subject, name='add_subject'),
+    path('management/subjects/<int:subject_id>/delete/', views.delete_subject, name='delete_subject'),
+    path('management/workforms/add/', views.add_workform, name='add_workform'),
+    path('management/workforms/<int:workform_id>/delete/', views.delete_workform, name='delete_workform'),
+    path('management/grades/add/', views.add_grade, name='add_grade'),
+    path('management/grades/<int:grade_id>/delete/', views.delete_grade, name='delete_grade'),
+    path('management/academic-periods/add/', views.add_academic_period, name='add_academic_period'),
+    path('management/academic-periods/<int:period_id>/delete/', views.delete_academic_period, name='delete_academic_period'),
+    path('management/branches/<int:branch_id>/edit/', views.edit_branch, name='edit_branch'),
+    path('management/subjects/<int:subject_id>/edit/', views.edit_subject, name='edit_subject'),
+    path('management/workforms/<int:workform_id>/edit/', views.edit_workform, name='edit_workform'),
+    path('management/grades/<int:grade_id>/edit/', views.edit_grade, name='edit_grade'),
+    path('management/academic-periods/<int:period_id>/edit/', views.edit_academic_period, name='edit_academic_period'),
+    path('grades/', views.grades_list, name='grades_list'),
+    path('grades/<int:grade_id>/', views.grade_detail, name='grade_detail'),
+    path('grades/<int:grade_id>/add-student/', views.add_student_to_grade, name='add_student_to_grade'),
+    path('grades/<int:grade_id>/remove-student/<int:student_id>/', views.remove_student_from_grade, name='remove_student_from_grade'),
+]

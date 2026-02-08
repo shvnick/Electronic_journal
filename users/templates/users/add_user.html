@@ -1,0 +1,130 @@
+{% extends 'main/base.html' %}
+
+{% block title %}Добавить пользователя - Электронный журнал{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Добавить нового пользователя</h2>
+        <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary">
+            ← Назад к списку
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Логин *</label>
+                                <input type="text" name="username" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Роль *</label>
+                                <select name="role" class="form-select" required>
+                                    <option value="">Выберите роль</option>
+                                    <option value="student">Ученик</option>
+                                    <option value="teacher">Преподаватель</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Фамилия</label>
+                                <input type="text" name="last_name" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Имя</label>
+                                <input type="text" name="first_name" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Отчество</label>
+                                <input type="text" name="patronym" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Телефон</label>
+                                <input type="text" name="phone" class="form-control">
+                            </div>
+                        </div>
+
+                        <div id="extra-fields"></div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Добавить пользователя</button>
+                            <a href="{% url 'users:dashboard' %}" class="btn btn-outline-secondary">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const roleSelect = document.querySelector('select[name="role"]');
+    const extraFields = document.getElementById('extra-fields');
+    
+    roleSelect.addEventListener('change', function() {
+        if (this.value === 'student') {
+            extraFields.innerHTML = `
+                <hr>
+                <h5>Данные ученика</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Класс</label>
+                        <select name="grade" class="form-select">
+                            <option value="">Не указан</option>
+                            {% for grade in grades %}
+                            <option value="{{ grade.id }}">{{ grade.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Дата рождения</label>
+                        <input type="date" name="birth_date" class="form-control">
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">ФИО родителя</label>
+                        <input type="text" name="parent_name" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Телефон родителя</label>
+                        <input type="text" name="parent_phone" class="form-control">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Адрес</label>
+                    <textarea name="address" class="form-control" rows="2"></textarea>
+                </div>
+            `;
+        } else if (this.value === 'teacher') {
+            extraFields.innerHTML = `
+                <hr>
+                <h5>Данные преподавателя</h5>
+                <div class="mb-3">
+                    <label class="form-label">Специализация</label>
+                    <input type="text" name="specialization" class="form-control">
+                </div>
+            `;
+        } else {
+            extraFields.innerHTML = '';
+        }
+    });
+});
+</script>
+{% endblock %}

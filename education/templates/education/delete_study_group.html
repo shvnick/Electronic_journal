@@ -1,0 +1,48 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Удаление учебной группы</h2>
+        <p class="text-muted mb-0">{{ study_group.name }}</p>
+    </div>
+    <a href="{% url 'education:study_group_settings' study_group.id %}" class="btn btn-outline-secondary">
+        ← Назад к настройкам
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <h5 class="alert-heading">Внимание!</h5>
+                    <p class="mb-0">Вы собираетесь удалить учебную группу. Это действие нельзя отменить.</p>
+                </div>
+
+                <div class="mb-4">
+                    <p><strong>Название группы:</strong> {{ study_group.name }}</p>
+                    <p><strong>Предмет:</strong> {{ study_group.subject }}</p>
+                    <p><strong>Учитель:</strong> 
+                        {% if study_group.teacher.get_full_name %}
+                            {{ study_group.teacher.get_full_name }}
+                        {% else %}
+                            {{ study_group.teacher.username }}
+                        {% endif %}
+                    </p>
+                    <p><strong>Количество участников:</strong> {{ study_group.enrollment_set.count }}</p>
+                    <p><strong>Количество уроков:</strong> {{ study_group.lessons.count }}</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Да, удалить группу</button>
+                        <a href="{% url 'education:study_group_settings' study_group.id %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

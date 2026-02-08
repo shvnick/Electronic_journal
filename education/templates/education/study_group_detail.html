@@ -1,0 +1,311 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center">
+        <div class="color-square-large me-3" style="background-color: {{ group.color }};"></div>
+        <div>
+            <h2 class="mb-1">{{ group.name }}</h2>
+            <p class="text-muted mb-0">
+                {{ group.subject }} • {{ group.branch }} • 
+                {% if group.teacher.last_name or group.teacher.first_name or group.teacher.patronym %}
+                     {{ group.teacher.last_name }} {{ group.teacher.first_name }} {{ group.teacher.patronym }}
+                {% else %}
+                    {{ group.teacher.username }}
+                {% endif %}
+            </p>
+        </div>
+    </div>
+    <div>
+        {% if user.role != 'student' %}
+            <a href="{% url 'education:copy_study_group' group.id %}" class="btn btn-outline-primary me-2"
+            onclick="return confirm('Скопировать эту учебную группу?')">
+                Копировать группу
+            </a>
+            <a href="{% url 'education:study_group_settings' group.id %}" class="btn btn-outline-primary me-2">
+                Редактировать
+            </a>
+            <a href="{% url 'education:grade_journal' group.id %}" class="btn btn-primary">
+                Журнал оценок
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    {% if user.role == 'student' %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Мои оценки</h5>
+                <div class="d-flex gap-3">
+                    {% if final_grade_for_student %}
+                    <div class="text-center">
+                        <div class="text-muted small">Итоговая оценка</div>
+                        <div class="h4 mb-0">{{ final_grade_for_student }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="text-center">
+                        <div class="text-muted small">Средний балл</div>
+                        <div class="h4 mb-0">{{ student_stats.average_grade|default:"—" }}</div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="text-muted small">Пропуски</div>
+                        <div class="h4 mb-0">{{ student_stats.absences_count }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if all_lessons %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Дата</th>
+                                    <th>Тема урока</th>
+                                    <th style="width: 200px;">Форма работы</th>
+                                    <th style="width: 40%;">Домашнее задание</th>
+                                    <th style="width: 80px;">Оценка</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for lesson in all_lessons %}
+                                <tr>
+                                    <td>
+                                        <div class="lesson-date-square">
+                                            <div class="day">{{ lesson.date|date:"d" }}</div>
+                                            <div class="month">{{ lesson.date|date:"M"|lower }}</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">{{ lesson.topic }}</div>
+                                        <small class="text-muted">{{ lesson.start_time|time:"H:i" }} ({{ lesson.duration }} мин.)</small>
+                                    </td>
+                                    <td>
+                                        {% if lesson.work_form %}
+                                            {{ lesson.work_form.name }}
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if lesson.homework %}
+                                            {{ lesson.homework|truncatewords:15 }}
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% for grade in student_grades %}
+                                            {% if grade.lesson.id == lesson.id %}
+                                                <span class="badge bg-primary fs-6">
+                                                    {{ grade.value }}
+                                                </span>
+                                            {% endif %}
+                                        {% empty %}
+                                            <span class="text-muted">—</span>
+                                        {% endfor %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center p-5">
+                        <div class="mb-3">
+                            <i class="bi bi-journal-x" style="font-size: 3rem; color: #6c757d;"></i>
+                        </div>
+                        <h5 class="text-muted">Уроков пока нет</h5>
+                        <p class="text-muted">В этой учебной группе еще не создано уроков</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Участники группы</h5>
+                <div>
+                    <span class="badge bg-primary me-2">{{ active_enrollments|length }}</span>
+                    <a href="{% url 'education:add_student' group.id %}" class="btn btn-primary btn-sm">
+                        + Добавить
+                    </a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if active_enrollments %}
+                    <div class="list-group list-group-flush">
+                        {% for enrollment in active_enrollments %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">
+                                    {% if enrollment.student.get_full_name %}
+                                        {{ enrollment.student.get_full_name }}
+                                    {% else %}
+                                        {{ enrollment.student.username }}
+                                    {% endif %}
+                                </h6>
+                                <small class="text-muted">с {{ enrollment.join_date }}</small>
+                            </div>
+                            <div class="btn-group">
+                                <a href="{% url 'education:edit_enrollment' group.id enrollment.id %}" 
+                                   class="btn btn-outline-primary btn-sm">
+                                    Изменить
+                                </a>
+                                <a href="{% url 'education:delete_student_from_group' group.id enrollment.id %}" 
+                                    class="btn btn-outline-danger btn-sm"
+                                    onclick="return confirm('Удалить участника группы {{ enrollment.student.get_full_name|default:enrollment.student.username }}?')">
+                                    Удалить
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center p-4">
+                        <p class="text-muted mb-0">Участники не найдены</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if inactive_enrollments %}
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Бывшие участники</h5>
+                <span class="badge bg-secondary">{{ inactive_enrollments|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for enrollment in inactive_enrollments %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">
+                                {% if enrollment.student.get_full_name %}
+                                    {{ enrollment.student.get_full_name }}
+                                {% else %}
+                                    {{ enrollment.student.username }}
+                                {% endif %}
+                            </h6>
+                            <small class="text-muted">
+                                по {{ enrollment.leave_date }}
+                            </small>
+                        </div>
+                        <div class="btn-group">
+                            <a href="{% url 'education:edit_enrollment' group.id enrollment.id %}" 
+                               class="btn btn-outline-primary btn-sm">
+                                Изменить
+                            </a>
+                            <a href="{% url 'education:delete_student_from_group' group.id enrollment.id %}" 
+                               class="btn btn-outline-danger btn-sm">
+                                Удалить
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Уроки группы</h5>
+                    <div>
+                        <span class="badge bg-primary me-2">{{ all_lessons|length }}</span>
+                        <a href="{% url 'education:create_lesson' group.id %}" class="btn btn-primary btn-sm">
+                        + Добавить
+                        </a>
+                    </div>
+            </div>
+            <div class="card-body p-0">
+                {% if all_lessons %}
+                    <div class="list-group list-group-flush">
+                        {% for lesson in all_lessons %}
+                        <a href="{% url 'education:edit_lesson' group.id lesson.id %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex align-items-start">
+                                <div class="lesson-date-square me-3 text-center">
+                                    <div class="day">{{ lesson.date|date:"d" }}</div>
+                                    <div class="month">{{ lesson.date|date:"M"|lower }}</div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <h6 class="mb-1">{{ lesson.topic }}</h6>
+                                        {% if lesson.work_form %}
+                                        <span class="badge bg-light text-dark ms-2">{{ lesson.work_form.name }}</span>
+                                        {% endif %}
+                                    </div>
+                                    {% if lesson.homework %}
+                                    <small><strong>ДЗ:</strong> {{ lesson.homework|truncatewords:10 }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center p-4">
+                        <p class="text-muted mb-3">Уроки еще не добавлены</p>
+                        <a href="{% url 'education:create_lesson' group.id %}" class="btn btn-primary btn-sm">
+                            Добавить уроки
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.color-square-large {
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+.list-group-item-action:hover {
+    background-color: #f8f9fa;
+    cursor: pointer;
+}
+.card {
+    height: fit-content;
+}
+.lesson-date-square {
+    width: 50px;
+    height: 50px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 0 auto;
+}
+.lesson-date-square .day {
+    font-weight: bold;
+    font-size: 16px;
+    line-height: 1;
+}
+.lesson-date-square .month {
+    font-size: 11px;
+    line-height: 1;
+    text-transform: lowercase;
+}
+
+.table td {
+    vertical-align: middle;
+}
+</style>
+{% endblock %}
